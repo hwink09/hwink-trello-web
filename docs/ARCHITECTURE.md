@@ -4,10 +4,16 @@
 
 ## Implemented foundation
 
-- `src/app` contains the starter home page, root layout, global CSS, and favicon. `public` holds static assets. The starter page and layout are Server Components.
+- `src/app` contains the home preview, root layout, global CSS, and application icon. The page and layout are Server Components.
 - The installed frontend stack is Next.js 16.4.6 with App Router, React and React DOM 19.3.0, TypeScript 5.9.3 with strict checking, ESLint 9.39.5 with `eslint-config-next` 16.4.6, and Tailwind CSS 4.3.3 using `@tailwindcss/turbopack` 4.3.3. React Compiler is enabled with plugin version 1.0.0. The project pins pnpm 12.6.0.
 - Cache Components are disabled by the framework default. Tailwind v4 uses the Turbopack loader in `next.config.ts` and the CSS entry point in `src/app/globals.css`.
 - ESLint uses the Next.js Core Web Vitals and TypeScript presets. Prettier handles formatting and sorts Tailwind classes using the CSS entry point. EditorConfig sets two-space indentation and LF line endings for editors.
+
+### UI foundation
+
+- Shadcn UI uses the Nova preset with Radix primitives, Lucide icons, and Tailwind v4 semantic CSS variables. The registry configuration lives in `components.json`. Shared primitives use the class name utility in `src/lib/utils.ts`. See [UI design](DESIGN.md) for tokens and implementation conventions.
+- The root layout loads Geist and Geist Mono and renders the client `ThemeProvider`. The provider uses next-themes to set the document theme class and persist Light, Dark, or System preferences. The theme toggle is a focused client boundary.
+- The home page composes `AppShell`, which owns the header, desktop navigation, mobile Sheet, and main landmark. The overview and boards empty state are static page content. Future authentication layouts can use the shared primitives and theme without the workspace shell.
 
 ## Directory responsibilities
 
@@ -17,7 +23,7 @@ Create directories as their first implementation needs them. Colocate feature-sp
 | ------------------- | ---------------------------------------------------------------------------- |
 | `src/app`           | App Router routes, layouts, and route-specific composition.                  |
 | `src/components`    | Domain-independent components shared across features.                        |
-| `src/components/ui` | UI primitives to be managed by Shadcn UI in the UI phase.                    |
+| `src/components/ui` | Shadcn UI primitives and their styles.                                       |
 | `src/features`      | Domain-specific frontend modules and their colocated code.                   |
 | `src/config`        | Application configuration and environment configuration shared by consumers. |
 | `src/lib`           | Shared infrastructure and utilities.                                         |
@@ -28,7 +34,7 @@ Use Server Components for route composition and initial integration reads. Use s
 
 ## Environment configuration
 
-- The starter needs no application environment variables. The root `.env.example` documents this and provides a place to list variables with safe example values as integrations introduce them. Git ignores real `.env*` files.
+- The UI preview needs no application environment variables. The root `.env.example` documents this and provides a place to list variables with safe example values as integrations introduce them. Git ignores real `.env*` files.
 - Use the built-in Next.js loader and keep environment files at the project root. Next.js reads the process environment first, then `.env.<mode>.local`, `.env.local` outside test mode, `.env.<mode>`, and `.env`. Set production values through the deployment environment.
 - Keep private values such as authentication credentials and the NestJS internal API secret in server-only modules. Keep them out of serialized props, logs, and the `env` option of `next.config.ts`, which can inline values into the client bundle. Reserve `NEXT_PUBLIC_*` for values deliberately exposed to browsers and inlined at build time.
 - When an integration adds required values, validate them at its configuration boundary. Use a small Zod schema when it helps validate several values or formats together, and report invalid variable names without printing values. Adopt `server-only` when introducing a module that reads secrets. Authentication and backend credentials enter the contract in their respective integration phases.
@@ -52,7 +58,7 @@ Use `pnpm exec prettier --write <files>` when formatting only the files changed 
 
 ## Planned integrations
 
-- **UI.** Shadcn UI is planned for reusable primitives and dnd-kit for drag-and-drop interactions.
+- **Workspace and boards.** Workspace and board management will use the shared UI foundation. dnd-kit is planned for drag-and-drop interactions.
 - **Authentication.** Better Auth on the Next.js side will own user authentication and session handling. NestJS will enforce authorization for its business operations.
 - **Backend integration.** Place privileged NestJS calls in server-only Next.js code and keep API integration separate from authentication and UI. NestJS remains the source of truth for business data and domain rules.
 - **Data and state.** Use TanStack Query when a client feature needs remote data synchronization. Use component state for local UI and Zustand when client UI state needs to span components. Use React Hook Form and Zod for forms and validation, with server-side validation at trust boundaries.

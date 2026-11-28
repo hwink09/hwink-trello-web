@@ -12,12 +12,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Project Overview
 
-`hwink-trello-web` is the frontend for a Trello-inspired project management application. Next.js owns the UI and will own authentication through Better Auth. The separate NestJS backend owns domain logic, trusted backend integration, and business data in PostgreSQL. The frontend contains the starter App Router page and layout. See [Architecture](docs/ARCHITECTURE.md) for the foundation, development commands, and planned integrations.
+`hwink-trello-web` is the frontend for a Trello-inspired project management application. Next.js owns the UI and will own authentication through Better Auth. The separate NestJS backend owns domain logic, trusted backend integration, and business data in PostgreSQL. The frontend contains a responsive App Router shell and static workspace preview. See [Architecture](docs/ARCHITECTURE.md) for the foundation, development commands, and planned integrations.
 
 ## Technology Stack
 
-- Installed frontend dependencies include Next.js App Router, React, TypeScript, Tailwind CSS with Turbopack, the React Compiler plugin, and ESLint. Use the pnpm version declared in `package.json`.
-- Planned frontend additions include Shadcn UI, Better Auth, TanStack Query, Zustand, React Hook Form, Zod, and dnd-kit. Add dependencies only with explicit authorization.
+- Installed frontend dependencies include Next.js App Router, React, TypeScript, Tailwind CSS with Turbopack, the React Compiler plugin, ESLint, Shadcn UI with Radix, Lucide React, and next-themes. Use the pnpm version declared in `package.json`.
+- Planned frontend additions include Better Auth, TanStack Query, Zustand, React Hook Form, Zod, and dnd-kit. Add dependencies only with explicit authorization.
 
 ## Agent Workflow
 
@@ -32,6 +32,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Coding Standards
 
+- Read [UI design](docs/DESIGN.md) before making UI changes.
 - Follow existing project conventions and favor simple, readable code with descriptive names.
 - Preserve strict TypeScript. Use precise types and narrowing. Avoid unnecessary `any` and unsafe assertions.
 - Give components focused responsibilities. Add abstractions and optimizations only when they address a concrete need.
@@ -79,3 +80,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 | [nextjs-development](.agents/skills/nextjs-development/SKILL.md)       | Implementing or modifying App Router routes, layouts, components, or data access.                              |
 | [frontend-architecture](.agents/skills/frontend-architecture/SKILL.md) | Choosing frontend module placement or defining feature, shared code, configuration, and dependency boundaries. |
 | [code-review](.agents/skills/code-review/SKILL.md)                     | Reviewing a diff or doing a focused regression review of changes that affect application behavior.             |
+| [ui-development](.agents/skills/ui-development/SKILL.md)               | Implementing or reviewing user-facing components and layouts.                                                  |
