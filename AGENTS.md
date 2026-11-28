@@ -12,12 +12,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Project Overview
 
-`hwink-trello-web` is the frontend for a Trello-inspired project management application. Next.js owns the UI and will own authentication through Better Auth. The separate NestJS backend owns domain logic, trusted backend integration, and business data in PostgreSQL. The frontend contains a responsive App Router shell and static workspace preview. See [Architecture](docs/ARCHITECTURE.md) for the foundation, development commands, and planned integrations.
+`hwink-trello-web` is the frontend for a Trello-inspired project management application. Next.js owns the UI and authentication through Better Auth. NestJS owns domain logic, role-based business authorization, SMTP delivery, and TypeORM migrations for the shared PostgreSQL database. The responsive shell and workspace preview require an authenticated session. See [Architecture](docs/ARCHITECTURE.md) for the service contracts and development commands.
 
 ## Technology Stack
 
 - Installed frontend dependencies include Next.js App Router, React, TypeScript, Tailwind CSS with Turbopack, the React Compiler plugin, ESLint, Shadcn UI with Radix, Lucide React, and next-themes. Use the pnpm version declared in `package.json`.
-- Planned frontend additions include Better Auth, TanStack Query, Zustand, React Hook Form, Zod, and dnd-kit. Add dependencies only with explicit authorization.
+- Authentication uses Better Auth, pg, React Hook Form, Zod, and Sonner. Planned additions include TanStack Query, Zustand, and dnd-kit. Add dependencies only with explicit authorization.
 
 ## Agent Workflow
 
@@ -56,7 +56,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Keep credentials and secrets out of source code and internal API secrets out of `NEXT_PUBLIC_*` variables.
 - Keep tokens, session identifiers, and other sensitive authentication data out of logs.
 - Treat external input as untrusted. Validate it at the receiving boundary and enforce authorization on the server.
-- Introduce authentication flows only in the authentication phase.
+- Keep account lifecycle in Better Auth, database migrations in NestJS, and raw session tokens in trusted server code. Anonymous authentication and `isAnonymous` are prohibited.
 
 ## Change Management
 
@@ -69,15 +69,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Run `pnpm lint` when lintable code changes.
 - For TypeScript and routing changes, run `pnpm typecheck` to generate Next.js route types such as `LayoutProps` before running the TypeScript compiler.
 - Run `pnpm format:check` for formatting. Use Prettier to format edited files and keep unrelated formatting changes out of the diff.
-- Run relevant tests using repository scripts when available. The current `package.json` has no test script.
+- Run `pnpm test:auth` for authentication redirect changes and use a disposable migrated database for integration verification.
 - Run `pnpm build` when changes can affect production compilation, routing, or rendering.
 - For documentation changes, check paths, consistency, and the final diff. Report a check as passed only after it succeeds. Identify skipped and blocked checks with reasons.
 
 ## Skills Registry
 
-| Skill                                                                  | When to use it                                                                                                 |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| [nextjs-development](.agents/skills/nextjs-development/SKILL.md)       | Implementing or modifying App Router routes, layouts, components, or data access.                              |
-| [frontend-architecture](.agents/skills/frontend-architecture/SKILL.md) | Choosing frontend module placement or defining feature, shared code, configuration, and dependency boundaries. |
-| [code-review](.agents/skills/code-review/SKILL.md)                     | Reviewing a diff or doing a focused regression review of changes that affect application behavior.             |
-| [ui-development](.agents/skills/ui-development/SKILL.md)               | Implementing or reviewing user-facing components and layouts.                                                  |
+| Skill                                                                      | When to use it                                                                                                 |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [nextjs-development](.agents/skills/nextjs-development/SKILL.md)           | Implementing or modifying App Router routes, layouts, components, or data access.                              |
+| [frontend-architecture](.agents/skills/frontend-architecture/SKILL.md)     | Choosing frontend module placement or defining feature, shared code, configuration, and dependency boundaries. |
+| [code-review](.agents/skills/code-review/SKILL.md)                         | Reviewing a diff or doing a focused regression review of changes that affect application behavior.             |
+| [ui-development](.agents/skills/ui-development/SKILL.md)                   | Implementing or reviewing user-facing components and layouts.                                                  |
+| [better-auth-development](.agents/skills/better-auth-development/SKILL.md) | Implementing or reviewing authentication flows, sessions, or the NestJS authentication contract.               |

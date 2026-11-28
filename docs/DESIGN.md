@@ -59,7 +59,7 @@ The home route demonstrates an overview and a boards empty state with static con
 | Error    | Explain what failed in plain language, preserve user input, and provide a retry when the operation can safely be repeated. |
 | Disabled | Use the appropriate disabled semantics and explain any prerequisite users can resolve.                                     |
 
-Future authentication screens should use a focused layout with persistent field labels and associated error text. Workspace lists should keep hierarchy and navigation consistent. Board screens should preserve the shell’s header, with horizontal scrolling scoped to the board. Future Kanban interactions need keyboard alternatives and textual status cues.
+Authentication screens use a focused card with persistent labels, field-associated errors, and inline status for verification and recovery. Keep the theme control in the auth header. Keep feedback visible after a request completes and use conditional email copy for verification and recovery. Workspace lists should keep hierarchy and navigation consistent. Board screens should preserve the shell’s header, with horizontal scrolling scoped to the board. Future Kanban interactions need keyboard alternatives and textual status cues.
 
 ## UI review checklist
 

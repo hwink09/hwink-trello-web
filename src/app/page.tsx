@@ -3,10 +3,20 @@ import { ArrowDown, LayoutGrid } from 'lucide-react';
 import { AppShell } from '@/components/app-shell';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Toaster } from '@/components/ui/sonner';
+import { AccountMenu } from '@/features/auth/account-menu';
+import { requireSession } from '@/features/auth/session';
 
-export default function Home() {
+export default async function Home() {
+  const auth = await requireSession();
+  const { user } = auth;
+  const needsRefresh = 'needsRefresh' in auth && auth.needsRefresh === true;
+
   return (
-    <AppShell>
+    <AppShell
+      account={<AccountMenu name={user.name} email={user.email} needsRefresh={needsRefresh} />}
+    >
+      <Toaster />
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-5 border-b pb-6">
           <div>

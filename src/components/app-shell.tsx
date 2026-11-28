@@ -30,7 +30,7 @@ function SidebarNavigation() {
   );
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, account }: { children: ReactNode; account: ReactNode }) {
   return (
     <div className="grid min-h-dvh md:grid-cols-[14rem_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)]">
       <a
@@ -66,7 +66,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
             <span className="hidden font-medium md:inline">Overview</span>
           </div>
-          <ThemeToggle />
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle />
+            {account}
+          </div>
         </header>
         <main
           id="main-content"
