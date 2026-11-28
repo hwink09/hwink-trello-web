@@ -7,3 +7,73 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# hwink-trello-web agent instructions
+
+## Project Overview
+
+`hwink-trello-web` is the frontend for a Trello-inspired project management application. Next.js owns the UI and will own authentication through Better Auth. The separate NestJS backend owns domain logic, trusted backend integration, and business data in PostgreSQL. The frontend currently contains the starter App Router page and layout. Phase 01 covers agent configuration and architecture documentation. See [Architecture](docs/ARCHITECTURE.md).
+
+## Technology Stack
+
+- Installed frontend dependencies include Next.js App Router, React, TypeScript, Tailwind CSS with Turbopack, the React Compiler plugin, and ESLint. Use the pnpm version declared in `package.json`.
+- Planned frontend additions include Shadcn UI, Better Auth, TanStack Query, Zustand, React Hook Form, Zod, and dnd-kit. Add dependencies only with explicit authorization.
+
+## Agent Workflow
+
+1. Read `AGENTS.md` and any instructions scoped to the files you will touch.
+2. Identify and read relevant project skills from the registry below.
+3. Inspect the existing implementation, configuration, and working tree.
+4. Match planning depth to task complexity. Identify affected boundaries and validation for changes that span multiple parts of the application.
+5. Implement only the requested scope.
+6. Run relevant validation checks.
+7. Review the final diff for correctness, scope, and unintended changes.
+8. Report what changed, the checks actually run, and any remaining issues.
+
+## Coding Standards
+
+- Follow existing project conventions and favor simple, readable code with descriptive names.
+- Preserve strict TypeScript. Use precise types and narrowing. Avoid unnecessary `any` and unsafe assertions.
+- Give components focused responsibilities. Add abstractions and optimizations only when they address a concrete need.
+- Remove unused imports and dead code introduced by the change. Use comments to explain context or intent that the code cannot convey on its own.
+
+## Next.js Rules
+
+- Use App Router conventions under `src/app`. Verify framework APIs against the installed documentation before coding.
+- Default to Server Components. Add small Client Component boundaries for browser APIs, interactivity, or other client requirements.
+- Keep server-only and browser-only modules on their respective sides of the boundary. Keep server secrets out of client code and serialized props.
+- Keep Cache Components disabled unless explicitly approved. Introduce caching only when a concrete requirement calls for it.
+
+## Architecture Rules
+
+- Inspect the folder structure before creating directories. Organize by feature as code grows and add layers only for clear responsibilities.
+- Keep reusable UI separate from feature-specific components.
+- Keep authentication, API integration, and presentation responsibilities distinct. Leave domain rules and business persistence with NestJS.
+
+## Security Rules
+
+- Keep credentials and secrets out of source code and internal API secrets out of `NEXT_PUBLIC_*` variables.
+- Keep tokens, session identifiers, and other sensitive authentication data out of logs.
+- Treat external input as untrusted. Validate it at the receiving boundary and enforce authorization on the server.
+- Introduce authentication flows only in the authentication phase.
+
+## Change Management
+
+- Get explicit authorization before installing or upgrading dependencies, committing, or pushing.
+- Preserve existing user edits. Keep files, directories, and refactoring within the requested scope.
+- Clarify architectural decisions when they materially affect the project and existing instructions leave the decision open.
+
+## Validation
+
+- Run `pnpm lint` when lintable code changes.
+- For TypeScript and routing changes, run `pnpm exec next typegen` followed by `pnpm exec tsc --noEmit`. Next.js generates route types such as `LayoutProps`. The repository has no dedicated type-check script.
+- Run relevant tests using repository scripts when available. The current `package.json` has no test script.
+- Run `pnpm build` when changes can affect production compilation, routing, or rendering.
+- For documentation changes, check paths, consistency, and the final diff. Report a check as passed only after it succeeds. Identify skipped and blocked checks with reasons.
+
+## Skills Registry
+
+| Skill | When to use it |
+| --- | --- |
+| [nextjs-development](.agents/skills/nextjs-development/SKILL.md) | Implementing or modifying App Router routes, layouts, components, or data access. |
+| [code-review](.agents/skills/code-review/SKILL.md) | Reviewing a diff or doing a focused regression review of changes that affect application behavior. |
