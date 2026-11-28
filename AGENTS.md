@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Project Overview
 
-`hwink-trello-web` is the frontend for a Trello-inspired project management application. Next.js owns the UI and will own authentication through Better Auth. The separate NestJS backend owns domain logic, trusted backend integration, and business data in PostgreSQL. The frontend currently contains the starter App Router page and layout. Phase 01 covers agent configuration and architecture documentation. See [Architecture](docs/ARCHITECTURE.md).
+`hwink-trello-web` is the frontend for a Trello-inspired project management application. Next.js owns the UI and will own authentication through Better Auth. The separate NestJS backend owns domain logic, trusted backend integration, and business data in PostgreSQL. The frontend contains the starter App Router page and layout. See [Architecture](docs/ARCHITECTURE.md) for the foundation, development commands, and planned integrations.
 
 ## Technology Stack
 
@@ -66,14 +66,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Validation
 
 - Run `pnpm lint` when lintable code changes.
-- For TypeScript and routing changes, run `pnpm exec next typegen` followed by `pnpm exec tsc --noEmit`. Next.js generates route types such as `LayoutProps`. The repository has no dedicated type-check script.
+- For TypeScript and routing changes, run `pnpm typecheck` to generate Next.js route types such as `LayoutProps` before running the TypeScript compiler.
+- Run `pnpm format:check` for formatting. Use Prettier to format edited files and keep unrelated formatting changes out of the diff.
 - Run relevant tests using repository scripts when available. The current `package.json` has no test script.
 - Run `pnpm build` when changes can affect production compilation, routing, or rendering.
 - For documentation changes, check paths, consistency, and the final diff. Report a check as passed only after it succeeds. Identify skipped and blocked checks with reasons.
 
 ## Skills Registry
 
-| Skill | When to use it |
-| --- | --- |
-| [nextjs-development](.agents/skills/nextjs-development/SKILL.md) | Implementing or modifying App Router routes, layouts, components, or data access. |
-| [code-review](.agents/skills/code-review/SKILL.md) | Reviewing a diff or doing a focused regression review of changes that affect application behavior. |
+| Skill                                                                  | When to use it                                                                                                 |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [nextjs-development](.agents/skills/nextjs-development/SKILL.md)       | Implementing or modifying App Router routes, layouts, components, or data access.                              |
+| [frontend-architecture](.agents/skills/frontend-architecture/SKILL.md) | Choosing frontend module placement or defining feature, shared code, configuration, and dependency boundaries. |
+| [code-review](.agents/skills/code-review/SKILL.md)                     | Reviewing a diff or doing a focused regression review of changes that affect application behavior.             |
