@@ -15,7 +15,9 @@ pnpm install --frozen-lockfile
 3. Run NestJS with its SMTP settings, a matching `INTERNAL_API_SECRET`, and the frontend origin in `CLIENT_URL`.
 4. Run `pnpm dev` and open [http://localhost:3000](http://localhost:3000).
 
-For Google OAuth, configure both Google variables and register `http://localhost:3000/api/auth/callback/google` for local development. Register the corresponding HTTPS callback on the production origin.
+Sign-in and sign-up support email and password and show a shared row for Google, Meta, and GitHub. Google OAuth becomes available when both Google variables are configured. Register `http://localhost:3000/api/auth/callback/google` for local development and the corresponding HTTPS callback for production. Meta and GitHub are UI placeholders that show a development toast.
+
+App Router pages compose forms from `src/components/auth`. The Better Auth server and React client, session helpers, and private email delivery live in `src/lib/auth`. Authentication emails are attempted after the public response. The UI acknowledges the request and asks users to check their inbox.
 
 `pnpm build` compiles without authentication environment values or a database connection. The first authentication or workspace request validates the runtime configuration. To verify the flows, use a disposable migrated database and test inbox. Register, verify email, sign in, and sign out. Then reset the password and confirm any previous session is invalid. Run `pnpm test:auth`, `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, and `pnpm build` for local checks.
 

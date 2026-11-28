@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { safeAppPath } from '../src/features/auth/redirects.ts';
+import { safeAppPath } from '../src/lib/auth/redirects.ts';
 
 test('keeps same-origin application paths and query strings', () => {
   assert.equal(safeAppPath('/boards?filter=due%20soon#today'), '/boards?filter=due%20soon#today');

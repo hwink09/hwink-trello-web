@@ -61,6 +61,8 @@ The home route demonstrates an overview and a boards empty state with static con
 
 Authentication screens use a focused card with persistent labels, field-associated errors, and inline status for verification and recovery. Keep the theme control in the auth header. Keep feedback visible after a request completes and use conditional email copy for verification and recovery. Workspace lists should keep hierarchy and navigation consistent. Board screens should preserve the shell’s header, with horizontal scrolling scoped to the board. Future Kanban interactions need keyboard alternatives and textual status cues.
 
+Sign-in and sign-up use the same row of three equal-width outline buttons with compact provider icons and visible labels. The Google slot shows its availability and loading state. Meta and GitHub display an informational toast.
+
 ## UI review checklist
 
 - [ ] Use semantic tokens, spacing, typography, and primitive variants.

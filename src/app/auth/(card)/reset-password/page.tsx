@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
-import { AuthCard } from '@/features/auth/auth-card';
-import { AuthLink } from '@/features/auth/forms/controls';
-import { InvalidResetLink, ResetPasswordForm } from '@/features/auth/forms/recovery-forms';
+import { AuthCard } from '@/components/auth/auth-card';
+import { AuthLink } from '@/components/auth/form-controls';
+import { InvalidResetLink, ResetPasswordForm } from '@/components/auth/reset-password-form';
 
 export const metadata: Metadata = { title: 'Reset password · Hwink' };
 

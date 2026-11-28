@@ -11,7 +11,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:auth": "node --test test/auth-redirects.test.mjs"
+    "test:auth": "node --test \"test/auth-*.test.mjs\""
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.9",

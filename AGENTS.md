@@ -47,8 +47,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Architecture Rules
 
-- Inspect the folder structure before creating directories. Organize by feature as code grows and add layers only for clear responsibilities.
-- Keep reusable UI separate from feature-specific components.
+- Inspect the folder structure before creating directories. Keep route composition in `src/app`, place feature-facing UI in `src/components`, and add layers only for clear responsibilities.
+- Keep Shadcn primitives in `src/components/ui` and authentication infrastructure in `src/lib/auth`.
 - Keep authentication, API integration, and presentation responsibilities distinct. Leave domain rules and business persistence with NestJS.
 
 ## Security Rules
@@ -69,7 +69,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Run `pnpm lint` when lintable code changes.
 - For TypeScript and routing changes, run `pnpm typecheck` to generate Next.js route types such as `LayoutProps` before running the TypeScript compiler.
 - Run `pnpm format:check` for formatting. Use Prettier to format edited files and keep unrelated formatting changes out of the diff.
-- Run `pnpm test:auth` for authentication redirect changes and use a disposable migrated database for integration verification.
+- Run `pnpm test:auth` for authentication redirect and response changes and use a disposable migrated database for integration verification.
 - Run `pnpm build` when changes can affect production compilation, routing, or rendering.
 - For documentation changes, check paths, consistency, and the final diff. Report a check as passed only after it succeeds. Identify skipped and blocked checks with reasons.
 

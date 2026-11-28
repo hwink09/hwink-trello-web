@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 
 import { getAuthEnv } from '@/config/auth-env';
-import { AuthCard } from '@/features/auth/auth-card';
-import { SignUpForm } from '@/features/auth/forms/access-forms';
-import { AuthLink } from '@/features/auth/forms/controls';
-import { safeAppPath } from '@/features/auth/redirects';
-import { redirectAuthenticated } from '@/features/auth/session';
+import { AuthCard } from '@/components/auth/auth-card';
+import { SignUpForm } from '@/components/auth/signup-form';
+import { AuthLink } from '@/components/auth/form-controls';
+import { safeAppPath } from '@/lib/auth/redirects';
+import { redirectAuthenticated } from '@/lib/auth/session';
 
 export const metadata: Metadata = { title: 'Create an account · Hwink' };
 
@@ -23,10 +23,7 @@ export default async function SignUpPage({ searchParams }: PageProps<'/auth/sign
         </>
       }
     >
-      <SignUpForm
-        destination={destination}
-        googleEnabled={Boolean(getAuthEnv().GOOGLE_CLIENT_ID)}
-      />
+      <SignUpForm destination={destination} googleEnabled={Boolean(getAuthEnv().google)} />
     </AuthCard>
   );
 }

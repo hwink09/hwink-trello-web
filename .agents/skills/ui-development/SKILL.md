@@ -7,7 +7,7 @@ description: Implement or review user-facing components and layouts in hwink-tre
 
 Read [UI design](../../../docs/DESIGN.md) before making UI changes. Use the compact Blue and Slate visual direction, Geist typography, and spacing rules there.
 
-- Compose the Radix-backed Shadcn primitives in `src/components/ui` with their existing variants and slots. Keep feature composition with its route or feature and shared composition in `src/components`. Add a primitive or dependency when a concrete consumer needs it and repository authorization covers it.
+- Compose the Radix-backed Shadcn primitives in `src/components/ui` with their existing variants and slots. Keep route composition in its route and feature-facing UI in `src/components`. Share the social authentication row between sign-in and sign-up. Add a primitive or dependency when a concrete consumer needs it and repository authorization covers it.
 - Use semantic Tailwind utilities for surfaces, text, borders, accents, and focus. Check the same tokens in light and dark, including when System controls the resolved theme. Use the shared theme provider and toggle.
 - Keep content and layout server-rendered where possible. Keep client boundaries at interactive controls and browser-state consumers. Render stable initial markup when the server cannot know a preference.
 - Follow the shell's desktop sidebar and mobile Sheet conventions. Check narrow widths and keep any wide board scroll within its owning view.

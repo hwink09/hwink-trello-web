@@ -6,7 +6,6 @@ import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { getAuthEnv } from '@/config/auth-env';
 
 import { getAuthPool } from './database';
-import { queueAuthEmail } from './email';
 import {
   EMAIL_MAX_LENGTH,
   NAME_MAX_LENGTH,
@@ -16,6 +15,8 @@ import {
   VERIFY_EMAIL_CALLBACK,
 } from './policy';
 import { safeAppPath } from './redirects';
+import { sanitizeBrowserAuthResponse } from './response-hooks';
+import { scheduleAuthEmail } from './send-auth-email';
 
 const timestamps = { createdAt: 'created_at', updatedAt: 'updated_at' } as const;
 const day = 24 * 60 * 60;
@@ -88,25 +89,23 @@ function createAuth() {
       minPasswordLength: PASSWORD_MIN_LENGTH,
       maxPasswordLength: PASSWORD_MAX_LENGTH,
       revokeSessionsOnPasswordReset: true,
-      sendResetPassword: async ({ user, url }) => queueAuthEmail('password-reset', user, url),
+      sendResetPassword: async ({ user, url }) => scheduleAuthEmail('password-reset', user, url),
     },
     emailVerification: {
       sendOnSignUp: true,
       sendOnSignIn: false,
       autoSignInAfterVerification: false,
-      sendVerificationEmail: async ({ user, url }) => queueAuthEmail('verification', user, url),
+      sendVerificationEmail: async ({ user, url }) => scheduleAuthEmail('verification', user, url),
     },
-    socialProviders:
-      env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
-        ? {
-            google: {
-              clientId: env.GOOGLE_CLIENT_ID,
-              clientSecret: env.GOOGLE_CLIENT_SECRET,
-              requireEmailVerification: true,
-              disableIdTokenSignIn: true,
-            },
-          }
-        : {},
+    socialProviders: env.google
+      ? {
+          google: {
+            ...env.google,
+            requireEmailVerification: true,
+            disableIdTokenSignIn: true,
+          },
+        }
+      : {},
     disabledPaths: [
       '/update-user',
       '/change-email',
@@ -172,29 +171,7 @@ function createAuth() {
           };
         }
       }),
-      after: createAuthMiddleware(async (ctx) => {
-        // The server session API retains the database token for trusted NestJS calls.
-        if (!ctx.request) return;
-        const result: unknown = ctx.context.returned;
-        if (!result || typeof result !== 'object') return;
-        if (ctx.path === '/sign-up/email' && 'user' in result && 'token' in result) {
-          // The library uses a synthetic ID for duplicate sign-ups, unlike the database UUID.
-          return ctx.json({ status: true });
-        }
-        if (ctx.path === '/sign-in/email' && 'token' in result) {
-          const publicResult: Record<string, unknown> = { ...result };
-          delete publicResult.token;
-          return ctx.json(publicResult);
-        }
-        if (ctx.path === '/get-session' && 'session' in result) {
-          const session = result.session;
-          if (session && typeof session === 'object' && 'token' in session) {
-            const publicSession: Record<string, unknown> = { ...session };
-            delete publicSession.token;
-            return ctx.json({ ...result, session: publicSession });
-          }
-        }
-      }),
+      after: sanitizeBrowserAuthResponse,
     },
   });
 }

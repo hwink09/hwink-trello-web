@@ -14,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-import { authClient } from './client';
+import { authClient } from '@/lib/auth/auth-client';
 
 export function AccountMenu({
   name,

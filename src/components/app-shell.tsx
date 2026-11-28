@@ -1,7 +1,7 @@
 import { House, LayoutGrid, PanelsTopLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { MobileNavigation } from '@/components/mobile-navigation';
+import { MobileNavigation } from '@/components/header/mobile-navigation';
 import { ThemeToggle } from '@/components/theme-toggle';
 
 const navigation = [

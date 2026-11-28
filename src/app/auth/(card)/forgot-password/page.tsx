@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
-import { AuthCard } from '@/features/auth/auth-card';
-import { AuthLink } from '@/features/auth/forms/controls';
-import { EmailRequestForm } from '@/features/auth/forms/recovery-forms';
-import { redirectAuthenticated } from '@/features/auth/session';
+import { AuthCard } from '@/components/auth/auth-card';
+import { AuthLink } from '@/components/auth/form-controls';
+import { EmailRequestForm } from '@/components/auth/email-request-form';
+import { redirectAuthenticated } from '@/lib/auth/session';
 
 export const metadata: Metadata = { title: 'Forgot password · Hwink' };
 

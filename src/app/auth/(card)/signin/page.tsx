@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 
 import { getAuthEnv } from '@/config/auth-env';
-import { AuthCard } from '@/features/auth/auth-card';
-import { SignInForm } from '@/features/auth/forms/access-forms';
-import { AuthLink } from '@/features/auth/forms/controls';
-import { safeAppPath } from '@/features/auth/redirects';
-import { redirectAuthenticated } from '@/features/auth/session';
+import { AuthCard } from '@/components/auth/auth-card';
+import { SignInForm } from '@/components/auth/signin-form';
+import { AuthLink } from '@/components/auth/form-controls';
+import { safeAppPath } from '@/lib/auth/redirects';
+import { redirectAuthenticated } from '@/lib/auth/session';
 
 export const metadata: Metadata = { title: 'Sign in · Hwink' };
 
@@ -26,7 +26,7 @@ export default async function SignInPage({ searchParams }: PageProps<'/auth/sign
     >
       <SignInForm
         destination={destination}
-        googleEnabled={Boolean(getAuthEnv().GOOGLE_CLIENT_ID)}
+        googleEnabled={Boolean(getAuthEnv().google)}
         oauthFailed={typeof query.error === 'string'}
       />
     </AuthCard>

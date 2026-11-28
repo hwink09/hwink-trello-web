@@ -4,8 +4,8 @@ import { AppShell } from '@/components/app-shell';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Toaster } from '@/components/ui/sonner';
-import { AccountMenu } from '@/features/auth/account-menu';
-import { requireSession } from '@/features/auth/session';
+import { AccountMenu } from '@/components/header/account-menu';
+import { requireSession } from '@/lib/auth/session';
 
 export default async function Home() {
   const auth = await requireSession();

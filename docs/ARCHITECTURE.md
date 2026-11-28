@@ -17,26 +17,28 @@
 
 ## Directory responsibilities
 
-Create directories as their first implementation needs them. Colocate feature-specific components, hooks, schemas, and types with the feature that owns them. Route-local code can stay alongside its route until it has a broader responsibility.
+Create directories as their first implementation needs them. Keep local schemas and helpers with their owning components or infrastructure. Route-local code can stay alongside its route until it has a broader responsibility.
 
-| Path                | Responsibility                                                               |
-| ------------------- | ---------------------------------------------------------------------------- |
-| `src/app`           | App Router routes, layouts, and route-specific composition.                  |
-| `src/components`    | Domain-independent components shared across features.                        |
-| `src/components/ui` | Shadcn UI primitives and their styles.                                       |
-| `src/features`      | Domain-specific frontend modules and their colocated code.                   |
-| `src/config`        | Application configuration and environment configuration shared by consumers. |
-| `src/lib`           | Shared infrastructure and utilities.                                         |
-| `src/hooks`         | Reusable cross-feature React hooks.                                          |
-| `src/types`         | Types that genuinely cross feature boundaries.                               |
+| Path                    | Responsibility                                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `src/app`               | App Router routes, layouts, and route-specific composition.                                                              |
+| `src/components`        | Shared UI and feature-facing components.                                                                                 |
+| `src/components/auth`   | Authentication card, forms, field controls, form schemas, and social buttons.                                            |
+| `src/components/header` | Workspace account menu and mobile navigation used by the application shell.                                              |
+| `src/components/ui`     | Shadcn UI primitives and their styles.                                                                                   |
+| `src/config`            | Application configuration and environment configuration shared by consumers.                                             |
+| `src/lib`               | Shared infrastructure and utilities.                                                                                     |
+| `src/lib/auth`          | Better Auth server and React client, session validation, policy, redirects, response hooks, and internal email delivery. |
 
 Use Server Components for route composition and initial integration reads. Use small Client Components for browser APIs and interactive behavior. Pass only the data the client needs across the component boundary. Use the `@/*` alias for cross-boundary imports and relative imports within a feature.
 
 ## Authentication
 
-Better Auth 1.7.28 owns credential hashing, registration, Google OAuth, verification and reset tokens, and session lifecycle through the Node.js handler at `/api/auth/[...all]`. The auth feature contains the server configuration, same-origin React client, private email delivery, and session helpers. The backend contract was verified against [NestJS main at `fc935053bfe6c42f650b2c7369c5ae60f7676e29`](https://github.com/hwink09/hwink-trello-api/tree/fc935053bfe6c42f650b2c7369c5ae60f7676e29).
+Better Auth 1.7.28 owns credential hashing, registration, Google OAuth, verification and reset tokens, and session lifecycle through the Node.js handler at `/api/auth/[...all]`. Forms call the same-origin Better Auth React client directly and use React Hook Form to manage each operation's pending state and feedback. This keeps the operation and its feedback together and gives Better Auth ownership of session state. The backend contract was verified against [NestJS main at `fc935053bfe6c42f650b2c7369c5ae60f7676e29`](https://github.com/hwink09/hwink-trello-api/tree/fc935053bfe6c42f650b2c7369c5ae60f7676e29).
 
-Public UI routes are `/auth/signin`, `/auth/signup`, `/auth/forgot-password`, `/auth/reset-password`, and `/auth/verify-email`. The Better Auth verification endpoint consumes the emailed link and redirects to the verification page. The built-in password reset callback validates the link before forwarding the reset token to the form. OAuth returns through `/api/auth/callback/google` on `BETTER_AUTH_URL`. Google identities require verified emails. Account linking is disabled for this phase.
+The `src/app/auth/(card)` route group contains `/auth/signin`, `/auth/signup`, `/auth/forgot-password`, and `/auth/reset-password`. These pages and `/auth/verify-email` share the auth header, theme, main landmark, and Toaster through `src/app/auth/layout.tsx`.
+
+The Better Auth verification endpoint consumes the emailed link and redirects to the verification page. The built-in password reset callback validates the link before forwarding the reset token to the form. Configured Google OAuth returns through `/api/auth/callback/google` on `BETTER_AUTH_URL`. Google identities require verified emails. Account linking is disabled for this phase. If either Google credential is missing, the UI marks Google unavailable and email authentication remains available. Meta and GitHub are UI placeholders with an informational toast.
 
 ### Shared schema
 
@@ -62,7 +64,9 @@ Other field names already match. The database enum permits `admin` and `client`.
 
 ### Internal authentication emails
 
-The app sends Better Auth-generated links to NestJS `/internal/email/verification` and `/internal/email/password-reset` under `BACKEND_API_URL`. Requests use `X-Internal-Secret` and JSON fields `to`, `name`, and `url`. A successful delivery request requires a 2xx response with `success: true`. The helper bounds delivery time, refuses redirects, and records sanitized failures. Delivery runs after the user response to preserve recovery and resend privacy. The UI acknowledges requests conditionally. NestJS limits each delivery endpoint to ten requests per minute.
+The app sends Better Auth-generated links to NestJS `/internal/email/verification` and `/internal/email/password-reset` under `BACKEND_API_URL`. Requests use `X-Internal-Secret` and JSON fields `to`, `name`, and `url`. A successful delivery request requires a 2xx response with `success: true`. The helper limits delivery to eight seconds, refuses redirects, and logs only the email kind and a fixed failure reason. NestJS limits each delivery endpoint to ten requests per minute.
+
+Next.js `after()` schedules one delivery attempt per Better Auth callback, so delivery latency and failures stay out of public recovery and resend responses. The hosting runtime must support `after()` and allow enough time for the attempt. Process shutdown or an invocation deadline can interrupt delivery. A timeout can occur after the backend has accepted the request, so the helper makes a single attempt. The UI acknowledges requests conditionally and users can request a fresh link when needed.
 
 ### Runtime environment
 
@@ -93,7 +97,7 @@ Use the pnpm version pinned in `package.json`. Run `pnpm install --frozen-lockfi
 | `pnpm format`       | Format supported project files with Prettier.                             |
 | `pnpm format:check` | Report formatting differences without writing files.                      |
 | `pnpm typecheck`    | Generate Next.js route types, then run TypeScript without emitting files. |
-| `pnpm test:auth`    | Run focused authentication redirect regression tests.                     |
+| `pnpm test:auth`    | Run redirect and Better Auth response and session regression tests.       |
 
 Use `pnpm exec prettier --write <files>` when formatting only the files changed in a task.
 
@@ -112,5 +116,5 @@ Use `pnpm exec prettier --write <files>` when formatting only the files changed 
 ### Testing direction
 
 - **Unit tests.** Authentication redirect coverage uses Node's built-in test runner. Keep future tests close to the code they exercise.
-- **Integration tests.** Use Vitest for feature modules that need to work together, such as form validation or integration response handling. Add browser-like test dependencies when component behavior needs them.
+- **Integration tests.** The auth suite uses the installed Better Auth handler with its in-memory adapter to check response and cookie behavior. Use a disposable TypeORM-migrated PostgreSQL database for schema and backend contract checks.
 - **End-to-end tests.** Introduce Playwright when user-facing workflows such as sign-in or board navigation are available. Exercise the running application in a browser, including routing and server-rendered behavior.

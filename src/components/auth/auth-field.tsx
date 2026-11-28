@@ -1,24 +1,36 @@
 'use client';
 
 import { Eye, EyeOff } from 'lucide-react';
-import Link from 'next/link';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PASSWORD_MIN_LENGTH } from '@/lib/auth/policy';
 
 type AuthFieldProps = ComponentProps<typeof Input> & {
   id: string;
   label: string;
   error?: string;
   labelAction?: ReactNode;
+  description?: string;
 };
 
-export function AuthField({ id, label, error, labelAction, type, ...props }: AuthFieldProps) {
+export function AuthField({
+  id,
+  label,
+  error,
+  labelAction,
+  description,
+  type,
+  ...props
+}: AuthFieldProps) {
   const [visible, setVisible] = useState(false);
   const isPassword = type === 'password';
   const VisibilityIcon = visible ? EyeOff : Eye;
+  const describedBy = [error && `${id}-error`, description && `${id}-description`]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div className="grid gap-2">
@@ -31,7 +43,7 @@ export function AuthField({ id, label, error, labelAction, type, ...props }: Aut
           id={id}
           type={isPassword && visible ? 'text' : type}
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${id}-error` : undefined}
+          aria-describedby={describedBy || undefined}
           className={isPassword ? 'h-11 pr-12 md:h-9' : 'h-11 md:h-9'}
           {...props}
         />
@@ -54,39 +66,24 @@ export function AuthField({ id, label, error, labelAction, type, ...props }: Aut
           {error}
         </p>
       )}
+      {description && (
+        <p id={`${id}-description`} className="text-xs text-muted-foreground">
+          {description}
+        </p>
+      )}
     </div>
   );
 }
 
-export function AuthLink({ href, children }: { href: string; children: ReactNode }) {
+export function NewPasswordField(props: Omit<AuthFieldProps, 'id' | 'description'>) {
   return (
-    <Link
-      href={href}
-      className="rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    >
-      {children}
-    </Link>
+    <AuthField
+      {...props}
+      id="password"
+      type="password"
+      autoComplete="new-password"
+      description={`Use at least ${PASSWORD_MIN_LENGTH} characters.`}
+      required
+    />
   );
-}
-
-export function FormMessage({ children }: { children: ReactNode }) {
-  return (
-    <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-      {children}
-    </p>
-  );
-}
-
-export function AuthSubmit({ children, pending }: { children: ReactNode; pending: boolean }) {
-  return (
-    <Button type="submit" size="lg" className="h-11 w-full md:h-9" disabled={pending}>
-      {children}
-    </Button>
-  );
-}
-
-export function authRequestMessage(error?: { status: number }) {
-  return error?.status === 429
-    ? 'Too many attempts. Wait a minute and try again.'
-    : 'Something went wrong. Please try again.';
 }

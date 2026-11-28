@@ -50,12 +50,6 @@ const envSchema = z
     GOOGLE_CLIENT_SECRET: optionalCredential,
   })
   .superRefine((env, ctx) => {
-    if (Boolean(env.GOOGLE_CLIENT_ID) !== Boolean(env.GOOGLE_CLIENT_SECRET)) {
-      ctx.addIssue({
-        code: 'custom',
-        path: [env.GOOGLE_CLIENT_ID ? 'GOOGLE_CLIENT_SECRET' : 'GOOGLE_CLIENT_ID'],
-      });
-    }
     if (process.env.NODE_ENV === 'production') {
       if (new URL(env.BETTER_AUTH_URL).protocol !== 'https:') {
         ctx.addIssue({ code: 'custom', path: ['BETTER_AUTH_URL'] });
@@ -66,7 +60,11 @@ const envSchema = z
     }
   });
 
-let config: z.infer<typeof envSchema> | undefined;
+type AuthEnv = Omit<z.infer<typeof envSchema>, 'GOOGLE_CLIENT_ID' | 'GOOGLE_CLIENT_SECRET'> & {
+  google?: { clientId: string; clientSecret: string };
+};
+
+let config: AuthEnv | undefined;
 
 export function getAuthEnv() {
   if (config) return config;
@@ -81,10 +79,17 @@ export function getAuthEnv() {
     throw new Error(`Invalid authentication configuration (${names.join(', ')})`);
   }
 
+  const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret, ...env } = result.data;
+  const google = clientId && clientSecret ? { clientId, clientSecret } : undefined;
+  if (!google && (clientId || clientSecret)) {
+    console.warn('auth.google.incomplete_configuration');
+  }
+
   config = {
-    ...result.data,
-    BETTER_AUTH_URL: new URL(result.data.BETTER_AUTH_URL).origin,
-    BACKEND_API_URL: result.data.BACKEND_API_URL.replace(/\/$/, ''),
+    ...env,
+    BETTER_AUTH_URL: new URL(env.BETTER_AUTH_URL).origin,
+    BACKEND_API_URL: env.BACKEND_API_URL.replace(/\/$/, ''),
+    google,
   };
   return config;
 }
